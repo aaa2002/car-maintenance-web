@@ -7,11 +7,14 @@ import { useAuth, useSettings } from '@/components/providers';
 import { Empty, ErrorAlert, ListSkeleton, Modal, PageHeader, SectionHeader, stagger, StatusPill, useToast } from '@/components/ui';
 import { atVehicleLimit, getBillingOverview, planLabel, type BillingOverview } from '@/lib/billing';
 import { VehicleForm } from '@/components/vehicle-form';
+import { EarningsHero, FleetPulse, useFleetSummary } from '@/components/fleet-pulse';
 import { createCar, getCars, getComplianceRecordsForCars, getDailySpendForMonth, getDoneTripsSince, getFleetProfit, getFuelUse, getScheduledRepairs, getScheduledTrips, getServicePlans, getUtilization, latestDocuments, type Car, type CarProfit, type CarUtilization, type ComplianceRecord, type FuelUse, type Repair, type ServicePlan, type Trip } from '@/lib/database';
-import { getDriverDocuments, getDrivers, type Driver, type DriverDocument } from '@/lib/drivers';
+import { getDriverDocuments, getDrivers, getOpenSettlements, type Driver, type DriverDocument, type Settlement } from '@/lib/drivers';
 import { CAR_DOCUMENTS, carLabel, dailyKm, daysSince, documentState, DRIVER_DOCUMENTS, estimatedMileage, fleetUtilization, fuelAlerts, IDLE_ALERT_DAYS, missedRent, RATE_WINDOW_DAYS, serviceDue } from '@/lib/fleet';
 import { discountOpen, getFines, needsDriverNamed, type Fine } from '@/lib/fines';
 import { addDays, countLabel, daysUntil, localDate, money, monthBounds, monthRange, number, today } from '@/lib/format';
+
+const HISTORY_OFFSETS = [-5, -4, -3, -2, -1, 0];
 
 type Attention = {
   key: string;
@@ -39,6 +42,10 @@ export default function GaragePage() {
   const [fines, setFines] = useState<Fine[]>([]);
   const [fuel, setFuel] = useState<FuelUse[]>([]);
   const [profit, setProfit] = useState<{ current: CarProfit[]; previous: CarProfit[] }>({ current: [], previous: [] });
+  /** Profit per car for the last six months (oldest first, this month last) and last month up to today's day. */
+  const [history, setHistory] = useState<CarProfit[][]>([]);
+  const [pace, setPace] = useState<CarProfit[]>([]);
+  const [openWeeks, setOpenWeeks] = useState<Settlement[]>([]);
   const [utilization, setUtilization] = useState<CarUtilization[]>([]);
   const [monthSpend, setMonthSpend] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -69,12 +76,17 @@ export default function GaragePage() {
         getFuelUse(addDays(today(), -27), today()),
       ]);
       const [thisMonth, lastMonth] = [monthRange(0, 'en'), monthRange(-1, 'en')];
-      const [currentProfit, previousProfit, loadedUtilization] = await Promise.all([
-        loadedDrivers.length ? getFleetProfit(thisMonth.from, thisMonth.to, currency) : [],
-        loadedDrivers.length ? getFleetProfit(lastMonth.from, lastMonth.to, currency) : [],
+      // Last month up to the same day, so a month in progress is compared fairly.
+      const sameDay = addDays(lastMonth.from, Number(today().slice(8, 10)) - 1);
+      const fleet = loadedDrivers.length > 0;
+      const [loadedHistory, loadedPace, loadedUtilization, loadedOpen] = await Promise.all([
+        fleet ? Promise.all(HISTORY_OFFSETS.map((offset) => { const range = monthRange(offset, 'en'); return getFleetProfit(range.from, range.to, currency); })) : Promise.resolve([] as CarProfit[][]),
+        fleet ? getFleetProfit(lastMonth.from, sameDay < lastMonth.to ? sameDay : lastMonth.to, currency) : Promise.resolve([] as CarProfit[]),
         getUtilization(thisMonth.from, thisMonth.to, currency),
+        fleet ? getOpenSettlements() : Promise.resolve([] as Settlement[]),
       ]);
-      setProfit({ current: currentProfit, previous: previousProfit }); setUtilization(loadedUtilization);
+      setHistory(loadedHistory); setPace(loadedPace); setOpenWeeks(loadedOpen);
+      setProfit({ current: loadedHistory.at(-1) ?? [], previous: loadedHistory.at(-2) ?? [] }); setUtilization(loadedUtilization);
       setBilling(overview);
       setCars(loadedCars); setRepairs(loadedRepairs); setTrips(loadedTrips); setDocs(latestDocuments(loadedDocs, (doc) => doc.carId));
       setDriverDocs(latestDocuments(loadedDriverDocs, (doc) => doc.driverId)); setDrivers(loadedDrivers); setPlans(loadedPlans);
@@ -180,6 +192,9 @@ export default function GaragePage() {
   }, [docs]);
 
   const stateMap = useMemo(() => new Map(utilization.map((row) => [row.carId, row])), [utilization]);
+  const summary = useFleetSummary({ history, pace, utilization, openWeeks, carMap, urgent: attention.filter((item) => item.tone === 'danger').length });
+  // Fleets with drivers see their earnings first; a private garage keeps spend as the headline.
+  const fleet = drivers.length > 0;
   const displayName = user?.user_metadata.display_name as string | undefined;
   const healthyDocs = docs.filter((doc) => documentState(doc.expiresDate) === 'valid').length;
 
@@ -192,7 +207,18 @@ export default function GaragePage() {
       />
       {Boolean(error) && <ErrorAlert error={error} onRetry={() => void load()} retryLabel={t('retry')} />}
 
-      {loading ? <SummarySkeleton /> : (
+      {!loading && fleet && <FleetPulse summary={summary} name={displayName ?? null} />}
+      {loading ? <SummarySkeleton /> : fleet && summary.hero ? (
+        <div className="summary-bento">
+          <EarningsHero summary={summary} />
+          <div className="bento-tile bento-money reveal" style={stagger(1)}><span className="metric-label">{t('profitIncome')} · {summary.heroLabel}</span><strong className="metric-value">{money(summary.hero.income, currency, language)}</strong></div>
+          <Link href="/spend" className="bento-tile bento-tile-link bento-money reveal" style={stagger(2)}><span className="metric-label">{t('spentThisMonth')}</span><strong className="metric-value">{money(monthSpend, currency, language)}</strong><i className="bi bi-arrow-up-right bento-tile-arrow" aria-hidden="true" /></Link>
+          <div className="bento-tile reveal" style={stagger(3)}><span className="metric-label">{t('vehicles')}</span><strong className="metric-value">{cars.length}</strong></div>
+          <a href="#attention" className="bento-tile bento-tile-link reveal" style={stagger(4)}><span className="metric-label">{t('attentionItems')}</span><strong className={`metric-value ${attention.length ? 'text-warning' : ''}`}>{attention.length}</strong></a>
+          {/* The goal against last month only means something once this month has numbers. */}
+          {summary.inProgress && <ProfitTile current={profit.current} previous={profit.previous} utilization={utilization} carMap={carMap} />}
+        </div>
+      ) : (
         <div className="summary-bento">
           <Link href="/spend" className="bento-tile bento-spend reveal" style={stagger(0)}>
             <span className="metric-label">{t('spentThisMonth')}</span>
@@ -206,7 +232,7 @@ export default function GaragePage() {
         </div>
       )}
 
-      <section className="section-gap">
+      <section className="section-gap" id="attention">
         <SectionHeader title={t('needsAttention')} />
         {loading ? <ListSkeleton rows={2} /> : attention.length ? <><div className="data-list">{visibleAttention.map((item, index) => (
           <Link href={item.href} key={item.key} className="data-row reveal" style={stagger(index)}>
@@ -275,8 +301,8 @@ function ProfitTile({ current, previous, utilization, carMap }: { current: CarPr
   return (
     <div className="bento-tile bento-profit reveal" style={stagger(4)}>
       <div className="profit-main">
-        <span className="metric-label">{t('profitThisMonth')}</span>
-        <strong className={`metric-value ${profit < 0 ? 'text-danger' : ''}`}>{profit < 0 ? '-' : ''}{money(Math.abs(profit), currency, language)}</strong>
+        <span className="metric-label">{t('profitGoal').replace('{month}', lastMonth)}</span>
+        <strong className={`profit-goal-value ${profit < 0 ? 'text-danger' : ''}`}>{profit < 0 ? '-' : ''}{money(Math.abs(profit), currency, language)} <span className="text-body-secondary fw-normal">/ {money(Math.max(target, 0), currency, language)}</span></strong>
         {progress !== null ? <>
           <div className="profit-meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(progress, 1) * 100)} aria-label={t('profitVsLastMonth')}><span style={{ width: `${Math.min(progress, 1) * 100}%` }} className={progress >= 1 ? 'is-ahead' : ''} /></div>
           <span className="small text-body-secondary">{progress >= 1
