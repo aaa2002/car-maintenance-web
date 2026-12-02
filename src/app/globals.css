@@ -659,3 +659,94 @@ button.stat-item:disabled .bi-pencil { display: none; }
 .setup-checklist li.is-done > i { color: var(--app-success); }
 .setup-checklist li .flex-grow-1 { flex: 1 1 200px; }
 .setup-banner-list { margin: 2px 0 0; padding-left: 18px; }
+
+/* Dashboard: the fleet's verdict for the month and its earnings */
+.fleet-pulse { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 18px; margin-bottom: 26px; padding: 20px 22px; border-radius: var(--app-radius-surface); background: var(--app-surface); box-shadow: var(--app-bezel), var(--app-shadow-sm); }
+.fleet-pulse-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; font-size: 1.2rem; color: var(--app-brand); background: var(--app-brand-soft); }
+.fleet-pulse.mood-great .fleet-pulse-icon { color: var(--app-success); background: var(--app-success-soft); }
+.fleet-pulse.mood-check .fleet-pulse-icon { color: var(--app-warning); background: var(--app-warning-soft); }
+.fleet-pulse.mood-trouble .fleet-pulse-icon { color: var(--app-danger); background: var(--app-danger-soft); }
+.fleet-pulse.mood-great { background: radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--app-success) 10%, transparent), transparent 60%), var(--app-surface); }
+.fleet-pulse-copy { flex: 1 1 300px; min-width: 0; }
+.fleet-pulse-copy h2 { margin: 2px 0 4px; font-size: 1.25rem; font-weight: 680; letter-spacing: -.02em; }
+.fleet-pulse-copy p { margin: 0; color: var(--app-text-muted); }
+.fleet-pulse-signals { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.fleet-pulse-signals li > a, .fleet-pulse-signal { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 5px 12px; border-radius: 999px; color: var(--app-text); background: var(--app-surface-muted); font-size: .84rem; font-weight: 520; text-decoration: none; transition: background-color var(--app-duration-fast); }
+.fleet-pulse-signals li > a:hover { color: var(--app-text); background: var(--app-surface-hover); }
+.fleet-pulse-signals li { background: none; }
+.fleet-pulse-signals li.tone-success i:first-child { color: var(--app-success); }
+.fleet-pulse-signals li.tone-warning i:first-child { color: var(--app-warning); }
+.fleet-pulse-signals li.tone-danger i:first-child { color: var(--app-danger); }
+.fleet-pulse-signals li.tone-danger > a { background: var(--app-danger-soft); }
+.bento-earnings { justify-content: space-between; }
+.earnings-head { display: flex; flex-direction: column; gap: 8px; }
+.earnings-delta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: rgb(255 255 255 / 16%); font-size: .86rem; font-weight: 620; }
+.earnings-delta > span { font-weight: 450; opacity: .82; }
+.earnings-delta.is-down { background: rgb(0 0 0 / 18%); }
+.earnings-split { color: color-mix(in srgb, var(--app-on-brand) 78%, transparent); font-size: .84rem; }
+.month-bars { margin: 0; }
+.month-bars svg { display: block; width: 100%; height: 64px; overflow: visible; }
+.month-bars rect { fill: rgb(255 255 255 / 34%); }
+.month-bars rect.is-negative { fill: rgb(255 255 255 / 20%); stroke: rgb(255 255 255 / 55%); stroke-width: .6; stroke-dasharray: 2 1.5; }
+.month-bars rect.is-active { fill: #fff; }
+.month-bars-base { stroke: rgb(255 255 255 / 30%); stroke-width: .5; vector-effect: non-scaling-stroke; }
+.month-bars figcaption { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 6px; text-align: center; font-size: .72rem; color: color-mix(in srgb, var(--app-on-brand) 70%, transparent); text-transform: capitalize; }
+.month-bars figcaption .is-active { color: var(--app-on-brand); font-weight: 650; }
+.bento-tile-link { position: relative; text-decoration: none; transition: transform var(--app-duration-slow) var(--app-ease), box-shadow var(--app-duration-slow) var(--app-ease); }
+.bento-tile-link:hover { color: var(--app-text); transform: translateY(-2px); box-shadow: var(--app-bezel), var(--app-shadow-md); }
+.bento-tile-arrow { position: absolute; top: 18px; right: 20px; color: var(--app-text-muted); }
+.profit-goal-value { font-size: 1.5rem; font-weight: 680; letter-spacing: -.03em; }
+.profit-goal-value > span { font-size: 1rem; }
+@media (max-width: 767.98px) {
+  .fleet-pulse { padding: 16px; }
+  .fleet-pulse-copy h2 { font-size: 1.1rem; }
+  .bento-earnings { gap: 16px; }
+  /* Amounts need the full row on phones. */
+  .summary-bento > .bento-money { grid-column: 1 / -1; }
+  .bento-money .metric-value { font-size: 1.5rem; white-space: nowrap; }
+  .bento-tile-arrow { position: static; order: 3; }
+}
+
+/* Profit page chart: income and costs as paired bars, net profit as a line, one money axis */
+.profit-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 8px; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .82rem; color: var(--app-text-muted); }
+.chart-legend > span, .profit-tooltip span { display: inline-flex; align-items: center; gap: 7px; }
+.legend-swatch.is-income { background: var(--app-series-income); }
+.legend-swatch.is-costs { background: var(--app-series-costs); }
+.legend-line { display: inline-block; width: 16px; height: 2px; border-radius: 2px; background: var(--app-text); position: relative; }
+.legend-line::after { content: ''; position: absolute; left: 5px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--app-text); box-shadow: 0 0 0 2px var(--app-surface); }
+.profit-chart { position: relative; width: 100%; }
+.profit-chart svg { display: block; overflow: visible; }
+.profit-grid line { stroke: var(--app-hairline); stroke-width: 1; }
+.profit-grid line.is-zero { stroke: var(--app-border-strong); }
+.profit-grid text, .profit-axis-label { fill: var(--app-text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.profit-axis-label.is-active { fill: var(--app-text); font-weight: 650; }
+.profit-focus { fill: var(--app-surface-muted); transition: x var(--app-duration-fast) var(--app-ease); }
+.profit-bar { transform-origin: center bottom; transform-box: fill-box; animation: bar-in 560ms var(--app-ease) both; }
+.profit-bar.is-income { fill: var(--app-series-income); }
+.profit-bar.is-costs { fill: var(--app-series-costs); }
+.profit-line { fill: none; stroke: var(--app-text); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.profit-dot { fill: var(--app-text); stroke: var(--app-surface); stroke-width: 2; transition: r var(--app-duration-fast); }
+.profit-dot.is-negative { fill: var(--app-surface); stroke: var(--app-text); stroke-width: 2; }
+.profit-hits { position: absolute; top: 16px; bottom: 30px; display: flex; outline: none; border-radius: 8px; }
+.profit-hits:focus-visible { box-shadow: 0 0 0 2px var(--app-brand); }
+.profit-hit { flex: 1; cursor: pointer; }
+.profit-tooltip { position: absolute; top: 4px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 4px; min-width: 176px; padding: 10px 12px; border-radius: 10px; background: var(--app-surface); box-shadow: var(--app-bezel), var(--app-shadow-md); font-size: .8rem; pointer-events: none; z-index: 2; }
+.profit-tooltip b { margin-left: auto; padding-left: 14px; font-variant-numeric: tabular-nums; }
+.profit-tooltip .is-total { padding-top: 4px; border-top: 1px solid var(--app-hairline); font-weight: 600; }
+.profit-table tr.is-selected > * { background: var(--app-brand-soft); }
+@media (prefers-reduced-motion: reduce) { .profit-bar { animation: none; } }
+@media (max-width: 767.98px) {
+  .profit-stats { grid-template-columns: 1fr; }
+  .profit-stats .stat-item { border-right: 0 !important; border-bottom: 1px solid var(--app-border); }
+  .profit-stats .stat-item:last-child { border-bottom: 0; }
+  .profit-stats .metric-value { font-size: 1.5rem; }
+}
+.legend-swatch.is-bolt { background: var(--app-series-bolt); }
+.legend-swatch.is-uber { background: var(--app-series-uber); }
+.turnover-bar { transform-origin: center bottom; transform-box: fill-box; animation: bar-in 560ms var(--app-ease) both; }
+.turnover-bar.is-bolt { fill: var(--app-series-bolt); }
+.turnover-bar.is-uber { fill: var(--app-series-uber); }
+.turnover-intro { max-width: 760px; margin: -6px 0 14px; }
+.stat-item .metric-label .legend-swatch { margin-right: 6px; }
+@media (prefers-reduced-motion: reduce) { .turnover-bar { animation: none; } }

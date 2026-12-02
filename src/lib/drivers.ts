@@ -129,6 +129,10 @@ export async function getSettlementsForWeek(weekStart: string) {
 export async function getSettlementsForDriver(driverId: number) {
   return unwrapList(await supabase.from('weekly_settlements').select(SETTLEMENT_COLUMNS).eq('driver_id', driverId).order('week_start', { ascending: false }).returns<SettlementRow[]>(), 'Loading settlements').map(mapSettlement);
 }
+/** Every week not fully settled yet, any date: payouts still owed to drivers and money drivers still owe. */
+export async function getOpenSettlements() {
+  return unwrapList(await supabase.from('weekly_settlements').select(SETTLEMENT_COLUMNS).neq('status', 'paid').order('due_date').returns<SettlementRow[]>(), 'Loading settlements').map(mapSettlement);
+}
 export type SettlementInput = Omit<Settlement, 'id' | 'netAmount' | 'outstandingAmount' | 'status'>;
 const settlementPayload = (input: SettlementInput) => ({
   driver_id: input.driverId, car_id: input.carId, vehicle_label: input.vehicleLabel, week_start: input.weekStart, due_date: input.dueDate, currency: input.currency,

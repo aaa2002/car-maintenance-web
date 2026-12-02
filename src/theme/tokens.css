@@ -26,6 +26,11 @@
   --app-brand-soft: #e6edfc;
   --app-on-brand: #fbfbfe;
   --app-chart-2: #9aa0ad;
+  /* Income and costs on the profit chart (validated for colour vision and contrast). */
+  --app-series-income: #1f55d6;
+  --app-series-costs: #eb6834;
+  --app-series-bolt: #1baf7a;
+  --app-series-uber: #6250d6;
   --app-plate: #e3e9f5;
   --app-success: #137a4b;
   --app-success-soft: #e4f3eb;
@@ -75,6 +80,10 @@
   --app-brand-soft: #11224a;
   --app-on-brand: #06132e;
   --app-chart-2: #5d6272;
+  --app-series-income: #3987e5;
+  --app-series-costs: #d95926;
+  --app-series-bolt: #199e70;
+  --app-series-uber: #9085e9;
   --app-plate: #15203a;
   --app-success: #5cc995;
   --app-success-soft: #10271d;

@@ -11,7 +11,7 @@ const sans = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-sans' })
 
 export const metadata: Metadata = {
   title: { default: 'Vehix', template: '%s | Vehix' },
-  description: 'Fleet maintenance, trip, cost and compliance tracking.',
+  description: 'Întreținerea flotei, curse, costuri, documente, plăți către șoferi și facturi.',
 };
 
 export const viewport: Viewport = {
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={sans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="ro" className={sans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

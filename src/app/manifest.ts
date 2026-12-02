@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Vehix',
     short_name: 'Vehix',
-    description: 'Fleet maintenance, trip, cost and compliance tracking.',
+    description: 'Întreținerea flotei, curse, costuri, documente, plăți către șoferi și facturi.',
     start_url: '/',
     display: 'standalone',
     background_color: '#f1f2f4',

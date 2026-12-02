@@ -292,6 +292,14 @@ export async function getFleetProfit(from: string, to: string, currency: Currenc
   return rows.map((row) => ({ carId: row.car_id, income: row.income, repairCost: row.repair_cost, fineCost: row.fine_cost, profit: row.income - row.repair_cost - row.fine_cost }));
 }
 
+/** Per month: what drivers earned on Bolt and Uber (after platform fees) and what the fleet kept (rent + commission). */
+export type MonthTurnover = { month: string; bolt: number; uber: number; fleetIncome: number; drivers: number; weeks: number };
+type TurnoverRow = { month: string; bolt: number; uber: number; fleet_income: number; drivers: number; weeks: number };
+export async function getFleetTurnover(from: string, to: string, currency: Currency): Promise<MonthTurnover[]> {
+  const rows = unwrapList(await supabase.rpc('fleet_turnover', { p_from: from, p_to: to, p_currency: currency }) as { data: TurnoverRow[] | null; error: { message: string } | null }, 'Loading turnover');
+  return rows.map((row) => ({ month: row.month, bolt: row.bolt, uber: row.uber, fleetIncome: row.fleet_income, drivers: row.drivers, weeks: row.weeks }));
+}
+
 // Utilization: each day a ride-sharing car is driving, off the road or idle
 export type DowntimeReason = 'repair' | 'accident' | 'inspection' | 'other';
 export const DOWNTIME_REASONS: DowntimeReason[] = ['repair', 'accident', 'inspection', 'other'];

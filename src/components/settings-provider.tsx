@@ -9,12 +9,14 @@ type SettingsValue = { language: Language; theme: ThemePreference; currency: Cur
 const SettingsContext = createContext<SettingsValue | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>('ro');
   const [theme, setThemeState] = useState<ThemePreference>('system');
   const [currency, setCurrencyState] = useState<Currency>('RON');
 
   useEffect(() => {
-    setLanguageState(localStorage.getItem('vehix.language') === 'ro' ? 'ro' : 'en');
+    // Romanian unless the user picked English before.
+    const savedLanguage = localStorage.getItem('vehix.language') === 'en' ? 'en' : 'ro';
+    setLanguageState(savedLanguage); document.documentElement.lang = savedLanguage;
     const savedTheme = localStorage.getItem('vehix.theme');
     setThemeState(savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'system');
     setCurrencyState(localStorage.getItem('vehix.currency') === 'EUR' ? 'EUR' : 'RON');
