@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 
 const ENV_FILE = '.env.local';
+// Sandbox webhook on the Vehix-staging Supabase project (Vehix-prod uses live mode; see README).
 const WEBHOOK_URL = 'https://apndecgnsclmuhqisjxd.supabase.co/functions/v1/stripe-webhook';
 const API_VERSION = '2026-09-30.endive';
 const EVENTS = [

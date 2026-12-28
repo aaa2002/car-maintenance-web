@@ -49,14 +49,28 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_<your-publishable-key>
 Never add a Supabase secret/service-role key. All browser operations use the signed-in user's
 JWT and the existing RLS policies.
 
-## Vercel
+## Environments
 
-Import this directory as a Vercel project and add both `NEXT_PUBLIC_SUPABASE_*` variables to
-the Production, Preview, and Development environments. The default framework preset and build
-command (`npm run build`) are sufficient.
+Each deployable branch has its own Vercel environment and its own Supabase project:
 
-Add the deployed origin and `https://*.vercel.app/**` preview pattern to Supabase Authentication
-URL Configuration if sign-up confirmation and password-reset links should return to those URLs.
+| Branch | Vercel environment | Supabase project |
+| --- | --- | --- |
+| `main` | Preview | **Vehix-staging** (`apndecgnsclmuhqisjxd`) |
+| `prod` | Production (the production branch) | **Vehix-prod** (`rtfpvdigklrnrroegfpu`) |
+
+`vercel.json` turns off deployments for every other branch. Local development (`.env.local`) uses
+Vehix-staging.
+
+- Production reads `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` (Production only). Preview reads
+  `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Preview only). `next.config.ts`
+  prefers the first pair, so never give Preview the production pair.
+- Apply every migration in `supabase/migrations` and deploy every Edge Function to **both** projects.
+- Each project has its own Edge Function secrets, Vault secrets (`billing_sync_url`, `billing_sync_token`),
+  Stripe price IDs in `public.plans`, and Authentication URL Configuration.
+
+The default Vercel framework preset and build command (`npm run build`) are sufficient. In each Supabase
+project, add that environment's origin to Authentication URL Configuration (plus `https://*.vercel.app/**`
+on Vehix-staging) so sign-up confirmation and password-reset links return to the right site.
 # car-maintenance-web
 
 ## Billing (Stripe)
@@ -95,6 +109,9 @@ Test with card `4242 4242 4242 4242`, any future expiry and any CVC.
 
 ### Going live
 
-Repeat the setup with a live key in a live-mode account (the script refuses non-test keys, so adapt that guard
-deliberately), store the live price IDs, and replace both Edge Function secrets. Review VAT handling before
+The sandbox belongs to **Vehix-staging**: the script registers the webhook on that project. Production uses
+**Vehix-prod**: repeat the setup with a live key in a live-mode account (the script refuses non-test keys and
+targets Vehix-staging, so adapt both deliberately), point the webhook at
+`https://rtfpvdigklrnrroegfpu.supabase.co/functions/v1/stripe-webhook`, store the live price IDs in Vehix-prod's
+`public.plans`, and set both Edge Function secrets on Vehix-prod. Review VAT handling before
 charging real customers.
